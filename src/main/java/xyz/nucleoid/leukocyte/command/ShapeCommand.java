@@ -3,7 +3,6 @@ package xyz.nucleoid.leukocyte.command;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.LiteralMessage;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -11,6 +10,7 @@ import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.DimensionArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.PermissionLevel;
@@ -59,13 +59,13 @@ public final class ShapeCommand {
                             .executes(ShapeCommand::addLocalBox)))
                     )
                     .then(literal("finish")
-                        .then(argument("name", StringArgumentType.string())
+                        .then(argument("name", StringArgument.string())
                         .then(literal("to")
                         .then(AuthorityArgument.argument("authority")
                         .executes(ShapeCommand::addShapeToAuthority)
                     ))))
                     .then(literal("remove")
-                        .then(argument("name", StringArgumentType.string())
+                        .then(argument("name", StringArgument.string())
                         .then(literal("from")
                         .then(AuthorityArgument.argument("authority")
                         .executes(ShapeCommand::removeShapeFromAuthority)
@@ -150,7 +150,7 @@ public final class ShapeCommand {
         var source = context.getSource();
         var player = source.getPlayer();
 
-        var name = StringArgumentType.getString(context, "name");
+        var name = StringArgument.getString(context, "name");
         var authority = AuthorityArgument.get(context, "authority");
 
         var builder = ShapeBuilder.from(player);
@@ -172,7 +172,7 @@ public final class ShapeCommand {
         var source = context.getSource();
 
         var authority = AuthorityArgument.get(context, "authority");
-        var name = StringArgumentType.getString(context, "name");
+        var name = StringArgument.getString(context, "name");
 
         var newAuthority = authority.removeShape(name);
         if (authority == newAuthority) {

@@ -3,13 +3,11 @@ package xyz.nucleoid.leukocyte.command;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.LiteralMessage;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
-import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.*;
 import xyz.nucleoid.leukocyte.Leukocyte;
 import xyz.nucleoid.leukocyte.authority.Authority;
 import xyz.nucleoid.leukocyte.command.argument.AuthorityArgument;
@@ -25,9 +23,6 @@ import java.util.ArrayList;
 import java.util.function.UnaryOperator;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.arguments.DimensionArgument;
-import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.CommonComponents;
@@ -52,7 +47,7 @@ public final class ProtectCommand {
             literal("protect")
                 .requires(PermissionPredicates.require(id("commands"), PermissionLevel.OWNERS))
                 .then(literal("add")
-                    .then(argument("authority", StringArgumentType.string())
+                    .then(argument("authority", StringArgument.string())
                     .executes(ProtectCommand::addAuthority)
                         .then(literal("with")
                             .then(literal("universe")
@@ -83,7 +78,7 @@ public final class ProtectCommand {
                     ))))
                     .then(literal("level")
                         .then(AuthorityArgument.argument("authority")
-                        .then(argument("level", IntegerArgumentType.integer())
+                        .then(argument("level", IntegerArgument.integer())
                         .executes(ProtectCommand::setLevel)
                     )))
                 )
@@ -164,7 +159,7 @@ public final class ProtectCommand {
     }
 
     private static int addAuthority(CommandContext<CommandSourceStack> context, UnaryOperator<Authority> operator) throws CommandSyntaxException {
-        var key = StringArgumentType.getString(context, "authority");
+        var key = StringArgument.getString(context, "authority");
 
         var source = context.getSource();
         var leukocyte = Leukocyte.get(source.getServer());
@@ -221,7 +216,7 @@ public final class ProtectCommand {
 
     private static int setLevel(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         var authority = AuthorityArgument.get(context, "authority");
-        int level = IntegerArgumentType.getInteger(context, "level");
+        int level = IntegerArgument.getInteger(context, "level");
 
         var leukocyte = Leukocyte.get(context.getSource().getServer());
 
@@ -369,14 +364,14 @@ public final class ProtectCommand {
             MutableComponent error = Component.literal("There are no authorities that apply ");
 
             if (entity != null) {
-                error = error.append("to ");
-                error = error.append(entity.getDisplayName());
-                error = error.append(CommonComponents.SPACE);
+                error.append("to ");
+                error.append(entity.getDisplayName());
+                error.append(CommonComponents.SPACE);
             }
 
-            error = error.append("at ");
-            error = error.append(ComponentUtils.wrapInSquareBrackets(Component.translatable("chat.coordinates", pos.getX(), pos.getY(), pos.getZ())));
-            error = error.append("!");
+            error.append("at ");
+            error.append(ComponentUtils.wrapInSquareBrackets(Component.translatable("chat.coordinates", pos.getX(), pos.getY(), pos.getZ())));
+            error.append("!");
 
             source.sendFailure(error);
             return Command.SINGLE_SUCCESS;
@@ -386,16 +381,16 @@ public final class ProtectCommand {
             MutableComponent text = Component.literal("Testing applicable rules ");
 
             if (entity != null) {
-                text = text.append("for ");
-                text = text.append(entity.getDisplayName());
-                text = text.append(CommonComponents.SPACE);
+                text.append("for ");
+                text.append(entity.getDisplayName());
+                text.append(CommonComponents.SPACE);
             }
 
-            text = text.append("at ");
-            text = text.append(ComponentUtils.wrapInSquareBrackets(Component.translatable("chat.coordinates", pos.getX(), pos.getY(), pos.getZ())));
-            text = text.append(":\n");
+            text.append("at ");
+            text.append(ComponentUtils.wrapInSquareBrackets(Component.translatable("chat.coordinates", pos.getX(), pos.getY(), pos.getZ())));
+            text.append(":\n");
 
-            text = text.append(" from authorities: ");
+            text.append(" from authorities: ");
             for (int i = 0; i < authorities.size(); i++) {
                 var tail = i < authorities.size() - 1 ? ", " : "\n\n";
 
@@ -408,7 +403,7 @@ public final class ProtectCommand {
                 for (var authority : authorities) {
                     var result = authority.getRules().test(rule);
                     if (result != RuleResult.PASS) {
-                        text = text.append("  ").append(Component.literal(rule.getKey()).withStyle(ChatFormatting.AQUA))
+                        text.append("  ").append(Component.literal(rule.getKey()).withStyle(ChatFormatting.AQUA))
                                 .append(" = ").append(Component.literal(result.getKey()).withStyle(result.getFormatting()))
                                 .append(" (" + authority.getKey() + ")\n");
                         empty = false;
@@ -418,7 +413,7 @@ public final class ProtectCommand {
             }
 
             if (empty) {
-                text = text.append("  No rules applied!");
+                text.append("  No rules applied!");
             }
 
             return text;
